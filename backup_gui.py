@@ -23,8 +23,8 @@ class AutoBackupGUI(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("AutoBackup - Gestionnaire de Sauvegardes")
-        self.geometry("860x720")
-        self.minsize(780, 600)
+        self.geometry("900x800")
+        self.minsize(820, 680)
         
         # Style
         self.style = ttk.Style(self)
