@@ -7,6 +7,7 @@ import os
 import sys
 import shutil
 import json
+import tempfile
 import winreg
 import urllib.request
 import urllib.error
@@ -69,18 +70,43 @@ def copy_directory(src, dst, overwrite=True, log_cb=None):
     if not os.path.exists(src):
         return 0, f"Source inexistante: {src}"
     
-    if os.path.exists(dst):
-        if overwrite:
-            shutil.rmtree(dst)
+    if os.path.lexists(dst) and not overwrite:
+        return 0, f"Dossier déjà existant (écrasement désactivé): {dst}"
+
+    source = os.path.normcase(os.path.realpath(src))
+    destination = os.path.normcase(os.path.realpath(dst))
+    try:
+        common = os.path.commonpath([source, destination])
+    except ValueError:
+        common = None  # Chemins situés sur des lecteurs différents.
+    if common in (source, destination):
+        raise ValueError("La source et la destination doivent être dans des dossiers distincts.")
+
+    parent = os.path.dirname(os.path.abspath(dst))
+    os.makedirs(parent, exist_ok=True)
+    staging = tempfile.mkdtemp(prefix=".autobackup-", dir=parent)
+    incoming = os.path.join(staging, "incoming")
+    previous = os.path.join(staging, "previous")
+    try:
+        shutil.copytree(src, incoming)
+        count = sum(len(files) for _, _, files in os.walk(incoming))
+        if os.path.lexists(dst):
+            if not overwrite:
+                return 0, f"Dossier déjà existant (écrasement désactivé): {dst}"
+            os.rename(dst, previous)
+        try:
+            os.rename(incoming, dst)
+        except OSError:
+            if os.path.lexists(previous):
+                os.rename(previous, dst)
+            raise
+    finally:
+        # Si la restauration a échoué, conserver l'ancienne sauvegarde sur disque.
+        if os.path.lexists(incoming) and os.path.lexists(previous):
+            if log_cb:
+                log_cb(f"Ancienne sauvegarde conservée dans {previous}")
         else:
-            # Ne pas écraser s'il existe déjà
-            return 0, f"Dossier déjà existant (écrasement désactivé): {dst}"
-            
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    count = 0
-    shutil.copytree(src, dst)
-    for root, _, files in os.walk(dst):
-        count += len(files)
+            shutil.rmtree(staging)
     return count, f"Copié {count} fichiers depuis {src}"
 
 def copy_file(src, dst, overwrite=True):
