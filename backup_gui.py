@@ -22,7 +22,7 @@ CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backup_c
 class AutoBackupGUI(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("AutoBackup - Gestionnaire de Sauvegardes")
+        self.title("AutoBackup · Sauvegardes")
         self.geometry("900x800")
         self.minsize(820, 680)
         
@@ -95,14 +95,14 @@ class AutoBackupGUI(tk.Tk):
 
     def build_ui(self):
         # Header
-        header_frame = ttk.Frame(self, padding="10")
+        header_frame = ttk.Frame(self, padding=(18, 14, 18, 8))
         header_frame.pack(fill=tk.X)
         
-        lbl_title = ttk.Label(header_frame, text="AutoBackup Suite", font=("Segoe UI", 16, "bold"))
-        lbl_title.pack(side=tk.LEFT)
+        lbl_title = ttk.Label(header_frame, text="AutoBackup", font=("Segoe UI", 22, "bold"))
+        lbl_title.pack(anchor=tk.W)
         
-        lbl_sub = ttk.Label(header_frame, text="Sauvegarde Antigravity, Jeux, Syncthing, Apps, Calendrier & Contacts", font=("Segoe UI", 9, "italic"))
-        lbl_sub.pack(side=tk.LEFT, padx=15, pady=4)
+        lbl_sub = ttk.Label(header_frame, text="Choisissez les données et les dossiers de destination.", font=("Segoe UI", 10))
+        lbl_sub.pack(anchor=tk.W, pady=(2, 0))
 
         # Onglets ou Panneau principal divisé
         main_paned = ttk.PanedWindow(self, orient=tk.VERTICAL)
@@ -113,7 +113,7 @@ class AutoBackupGUI(tk.Tk):
         main_paned.add(top_frame, weight=3)
         
         # 1. Dossiers de destination & Options
-        dest_group = ttk.LabelFrame(top_frame, text="1. Emplacements de Stockage & Options", padding="10")
+        dest_group = ttk.LabelFrame(top_frame, text="Destinations", padding="10")
         dest_group.pack(fill=tk.X, pady=5)
         
         # Destination principale
@@ -139,7 +139,7 @@ class AutoBackupGUI(tk.Tk):
         chk_ow.pack(side=tk.LEFT)
         
         # 2. Sélection des éléments à sauvegarder
-        sel_group = ttk.LabelFrame(top_frame, text="2. Éléments à Sauvegarder", padding="10")
+        sel_group = ttk.LabelFrame(top_frame, text="Données à sauvegarder", padding="10")
         sel_group.pack(fill=tk.BOTH, expand=True, pady=5)
         
         col1 = ttk.Frame(sel_group)
@@ -160,11 +160,11 @@ class AutoBackupGUI(tk.Tk):
         gcal_sub.pack(anchor=tk.W, fill=tk.X, pady=4)
         ttk.Checkbutton(gcal_sub, text="Google Calendar (.ics)", variable=self.var_gcal).pack(side=tk.LEFT)
         self.entry_gcal = ttk.Entry(gcal_sub, textvariable=self.var_gcal_url, width=35)
-        self.entry_gcal.pack(side=tk.LEFT, padx=5)
+        self.entry_gcal.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=5)
         ttk.Label(gcal_sub, text="(URL secrète iCal)", font=("Segoe UI", 8)).pack(side=tk.LEFT)
         
         # Col 2 : Jeux détectés
-        games_frame = ttk.LabelFrame(col2, text="Sauvegardes de Jeux Détectées", padding="5")
+        games_frame = ttk.LabelFrame(col2, text="Sauvegardes de jeux", padding="5")
         games_frame.pack(fill=tk.BOTH, expand=True)
         
         chk_all_games = ttk.Checkbutton(games_frame, text="Activer la sauvegarde des Jeux", variable=self.var_games, command=self.toggle_games)
@@ -194,7 +194,7 @@ class AutoBackupGUI(tk.Tk):
         action_bar = ttk.Frame(bottom_frame)
         action_bar.pack(fill=tk.X, pady=5)
         
-        self.btn_run = ttk.Button(action_bar, text="▶ LANCER LA SAUVEGARDE", command=self.start_backup_thread)
+        self.btn_run = ttk.Button(action_bar, text="Lancer la sauvegarde", command=self.start_backup_thread)
         self.btn_run.pack(side=tk.LEFT, padx=5, ipady=4)
         
         self.progress = ttk.Progressbar(action_bar, mode='indeterminate')
@@ -204,7 +204,7 @@ class AutoBackupGUI(tk.Tk):
         log_frame = ttk.LabelFrame(bottom_frame, text="Journal d'exécution", padding="5")
         log_frame.pack(fill=tk.BOTH, expand=True)
         
-        self.txt_log = tk.Text(log_frame, wrap=tk.WORD, height=8, bg="#1e1e1e", fg="#d4d4d4", font=("Consolas", 9))
+        self.txt_log = tk.Text(log_frame, wrap=tk.WORD, height=8, bg="#202b3b", fg="#edf2fa", insertbackground="#edf2fa", padx=8, pady=6, font=("Consolas", 10))
         log_scroll = ttk.Scrollbar(log_frame, orient="vertical", command=self.txt_log.yview)
         self.txt_log.configure(yscrollcommand=log_scroll.set)
         self.txt_log.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
