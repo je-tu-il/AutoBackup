@@ -1,0 +1,21 @@
+Probleme d'affichage developper une categorie n'affiche plus rien, plein de trucs sans titre vide cliquable, revoir ca
+
+---
+## Statut du traitement (2026-11-25)
+
+### Ce qui a été fait
+1. **Constat de mauvais classement du retour d'origine** :
+   - Le texte d'origine ci-dessus correspond mot pour mot au retour utilisateur de `01_APPLICATIONS_DESKTOP\Antigravity_Offline_Studio` (catégories repliables de la barre latérale et sessions sans titre) : `AutoBackup` ne possède pas de catégories dépliables ni de liste de sessions. Le problème a été intégralement corrigé dans `Antigravity_Offline_Studio`.
+2. **Durcissement préventif de l'interface et du moteur `AutoBackup` (`backup_gui.py`, `backup_core.py`)** :
+   - Liaison `<Configure>` sur le `tk.Canvas` de la liste des jeux (`self.games_canvas`) pour ajuster automatiquement la largeur de la fenêtre intégrée (`self.games_canvas_window`) et repli `scrollregion=canvas.bbox("all") or (0, 0, 0, 0)` afin d'éviter tout défaut de défilement/rognage.
+   - Nettoyage systématique des widgets enfants et de `self.game_vars` dans `populate_games()`, et affichage d'un libellé explicite (`"Aucun jeu détecté dans Downloads ou Saves."`) lorsque `detect_game_save_candidates()` est vide.
+   - Garde `if dst_dir:` dans `copy_file()` (`backup_core.py`) pour supporter les destinations relatives sans dossier parent, et comparaison insensible à la casse (`os.path.normcase(os.path.abspath(...))`) dans `backup_game_saves()`.
+3. **Tests automatisés (`test_backup_core.py`)** :
+   - Conservation des 3 tests existants (`DirectoryBackupTests`) et ajout de 4 nouveaux tests (`GameBackupAndGuiTests`) couvrant `detect_game_save_candidates` / `backup_game_saves` (y compris chemins identiques ne différant que par la casse Windows), `copy_file` sur chemin relatif ainsi que l'exécution headless de `AutoBackupGUI` (placeholder vide, cases à cocher des jeux, `toggle_games()` et liaison largeur du canvas). Tous passent (`python -B -m unittest -v test_backup_core.py` : 7/7 OK).
+
+### Ce qui n'est pas possible / bloqué
+- L'application directe du retour d'origine dans `AutoBackup` n'est pas applicable car ce retour provenait par erreur d'`Antigravity_Offline_Studio` (où il a été traité).
+
+### Remarques utiles
+- `backup_gui.py` exécute `run_backup` dans un thread secondaire avec des appels directs à Tkinter (`self.log`, `messagebox`) ; ce point n'a pas été modifié hors périmètre mais reste à garder en tête lors d'évolutions futures.
+- Conformément à R3, aucune opération Git distante (`push`, tag ou release) n'a été effectuée.

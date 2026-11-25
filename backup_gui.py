@@ -173,13 +173,18 @@ class AutoBackupGUI(tk.Tk):
         # Scrollable list for games
         canvas = tk.Canvas(games_frame, height=130, borderwidth=0, highlightthickness=0)
         scrollbar = ttk.Scrollbar(games_frame, orient="vertical", command=canvas.yview)
+        self.games_canvas = canvas
         self.games_scrollable_frame = ttk.Frame(canvas)
         
         self.games_scrollable_frame.bind(
             "<Configure>",
-            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all") or (0, 0, 0, 0))
         )
-        canvas.create_window((0, 0), window=self.games_scrollable_frame, anchor="nw")
+        self.games_canvas_window = canvas.create_window((0, 0), window=self.games_scrollable_frame, anchor="nw")
+        canvas.bind(
+            "<Configure>",
+            lambda e: canvas.itemconfigure(self.games_canvas_window, width=e.width)
+        )
         canvas.configure(yscrollcommand=scrollbar.set)
         
         canvas.pack(side="left", fill="both", expand=True)
@@ -214,7 +219,19 @@ class AutoBackupGUI(tk.Tk):
 
     def populate_games(self):
         """Remplit la liste des jeux détectés avec case à cocher pour chacun."""
+        for child in self.games_scrollable_frame.winfo_children():
+            child.destroy()
+        self.game_vars.clear()
+
         detected = backup_core.detect_game_save_candidates()
+        if not detected:
+            placeholder = ttk.Label(
+                self.games_scrollable_frame,
+                text="Aucun jeu détecté dans Downloads ou Saves."
+            )
+            placeholder.pack(anchor=tk.W, padx=5, pady=6)
+            return
+
         for gname in sorted(detected.keys()):
             var = tk.BooleanVar(value=True)
             self.game_vars[gname] = var

@@ -115,7 +115,9 @@ def copy_file(src, dst, overwrite=True):
         return False, f"Fichier source introuvable: {src}"
     if os.path.exists(dst) and not overwrite:
         return False, f"Fichier cible existant (écrasement désactivé): {dst}"
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    dst_dir = os.path.dirname(dst)
+    if dst_dir:
+        os.makedirs(dst_dir, exist_ok=True)
     shutil.copy2(src, dst)
     return True, f"Fichier copié: {src} -> {dst}"
 
@@ -233,7 +235,7 @@ def backup_game_saves(target_dir=DEFAULT_SAVES_DEST, selected_games=None, overwr
     
     # Copier Memorizer.csv s'il existe dans E:\App\Backup\Saves
     memo = os.path.join(DEFAULT_SAVES_DEST, "Memorizer.csv")
-    if os.path.exists(memo) and target_dir != DEFAULT_SAVES_DEST:
+    if os.path.exists(memo) and os.path.normcase(os.path.abspath(target_dir)) != os.path.normcase(os.path.abspath(DEFAULT_SAVES_DEST)):
         copy_file(memo, os.path.join(target_dir, "Memorizer.csv"), overwrite=overwrite)
         log_cb("[Jeux] Sauvegarde de Memorizer.csv")
 
@@ -248,7 +250,7 @@ def backup_game_saves(target_dir=DEFAULT_SAVES_DEST, selected_games=None, overwr
             continue
             
         dst = os.path.join(target_dir, gname)
-        if os.path.abspath(src) == os.path.abspath(dst):
+        if os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(dst)):
             log_cb(f"  [-] {gname} est déjà dans le dossier de sauvegarde ({src})")
             continue
             

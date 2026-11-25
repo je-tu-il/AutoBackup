@@ -1,0 +1,13 @@
+{
+    "antigravity_conv": true,
+    "antigravity_auto": true,
+    "games": true,
+    "apps": true,
+    "syncthing": true,
+    "gcal": false,
+    "contacts": true,
+    "overwrite": true,
+    "backup_dest": "E:\\App\\Backup",
+    "saves_dest": "E:\\App\\Backup\\Saves",
+    "gcal_url": ""
+}
